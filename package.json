@@ -5,10 +5,12 @@
   "description": "Local-first signage dashboard and fullscreen player for Just Add Power-style deployments.",
   "type": "module",
   "scripts": {
+    "test": "node --test tests/preview.test.js",
     "audit:storage": "node scripts/audit-storage.mjs",
-    "check": "node --check app.js && node --check tv-map.js && node --check api/state.js && node --check api/upload.js && node --check api/media.js && node --check scripts/audit-storage.mjs && node --check scripts/migrate-local-media.mjs"
+    "check": "node --check app.js && node --check tv-map.js && node --check player-preview.js && node --check api/preview.js && node --check api/state.js && node --check api/upload.js && node --check api/media.js && node --check scripts/audit-storage.mjs && node --check scripts/migrate-local-media.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "^2.8.0"
+    "@vercel/blob": "^2.8.0",
+    "@vercel/functions": "^4.0.8"
   }
 }

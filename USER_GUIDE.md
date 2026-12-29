@@ -100,7 +100,20 @@ To change what an existing screen plays, use the playlist selector in that scree
 
 ## Check TV Assignments
 
-Open [TV Map](https://tv-displayope.vercel.app/#/tv-map) and select a TV on the floor plan or in the numbered directory. The selected TV shows the expected content for that location. The map is a reference for staff. It does not monitor live playback or change player settings.
+Open [TV Map](https://tv-displayope.vercel.app/#/tv-map) and select a TV on the floor plan or in the numbered directory. The preview keeps the expected content visible. Choosing another preview source only changes this map session.
+
+- **TV number and player** means the numbered SignalDeck browser reported its current media. The timestamp and video position update every few seconds. The preview samples the media element, excluding other apps, browser controls and overlays.
+- **Shared feed** shows a frame from one player running the assigned screen. Two players with the same URL may be at different points in a playlist. A shared preview cannot confirm an individual TV.
+- **Live board source** loads the public Waitlist or Kitchen Board directly. Use **TV Hub** for the device's connection status. The map does not sign in to TV Hub, record the boards or verify the TV's input.
+- **No player reporting** means the map hasn't received a recent player update. Check that the player is open on the latest build. A stale frame disappears after eight seconds. Close and reopen a preview or choose **Resume preview** after a five-minute pause.
+
+### Connect an individual SignalDeck player
+
+1. Select the TV on the map, check its SignalDeck source, and choose **Copy TV player link**.
+2. In [TV Hub](https://onparwaitlist.com/tvhub), select only that TV. Set its custom website to the copied link and confirm when ready to restart playback. A standalone mini PC can open the link directly instead.
+3. Repeat with a different numbered link for each independent player. Keep the same TV number when changing channels. Multiple receivers on one HDMI feed share one player.
+
+The preview uses the existing public dashboard's access model. A TV number is a label supplied by the player URL, not an authenticated device identity. Anyone with dashboard access can request previews of shared signage. Do not put private media in the public library.
 
 ## Open a Player URL
 

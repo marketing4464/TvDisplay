@@ -127,6 +127,7 @@ let playerClockTimer = null;
 let playerBlankRecoveryTimer = null;
 let playerDailyRolloverTimer = null;
 let playerSession = null;
+let stopPreviews;
 let brightsignSessions = [];
 let brightsignRefreshTimer = null;
 let brightsignLastHeartbeatAt = 0;
@@ -451,12 +452,14 @@ function formatTime(ts) {
 
 function playerUrl(screenId) {
   const url = new URL(window.location.href);
+  url.searchParams.delete("tv");
   url.hash = `#/player/${screenId}`;
   return url.toString();
 }
 
 function brightsignUrl(screenIds = state.screens.slice(0, BRIGHTSIGN_OUTPUT_COUNT).map((screen) => screen.id)) {
   const url = new URL(window.location.href);
+  url.searchParams.delete("tv");
   const paddedIds = [...screenIds].slice(0, BRIGHTSIGN_OUTPUT_COUNT);
   url.hash = `#/brightsign/${paddedIds.map(encodeURIComponent).join(",")}`;
   return url.toString();
@@ -673,6 +676,8 @@ function shell(title, subtitle, body, actions = "") {
 }
 
 function render() {
+  stopPreviews?.();
+  stopPreviews = null;
   clearTimeout(playerTimer);
   clearTimeout(playerRefreshTimer);
   clearTimeout(playerBlankRecoveryTimer);
@@ -698,7 +703,7 @@ function render() {
   if (window.location.hash === TV_MAP_HASH) {
     import("./tv-map.js")
       .then(({ renderTvMap }) => {
-        if (window.location.hash === TV_MAP_HASH) renderTvMap(shell);
+        if (window.location.hash === TV_MAP_HASH) stopPreviews = renderTvMap(shell, state);
       })
       .catch((error) => {
         console.error("Unable to load TV Map", error);
@@ -1739,6 +1744,17 @@ function updateEventCountdown(targetAt) {
   });
 }
 
+function monitorOutputs(outputs) {
+  import("./player-preview.js").then(({ reportPreviews }) => {
+    if (outputs.length && outputs.every(({ stage }) => stage?.isConnected)) {
+      stopPreviews = reportPreviews(outputs, (id) => {
+        const asset = state.assets.find((item) => item.id === id);
+        return cloudStorageAvailable && (asset?.type === "demo" || Boolean(asset?.url));
+      });
+    }
+  }).catch(() => {});
+}
+
 async function renderBrightSignPlayer(screenIds = []) {
   await requestPersistentStorage();
   const outputScreenIds = [...screenIds, ...state.screens.map((screen) => screen.id)]
@@ -1777,6 +1793,7 @@ async function renderBrightSignPlayer(screenIds = []) {
     return session;
   });
 
+  monitorOutputs(brightsignSessions);
   scheduleBrightSignRefresh(outputScreenIds);
   startEventCountdown();
 }
@@ -1826,6 +1843,7 @@ async function showAssetInStage(stage, asset, done, shouldRotate, isCurrent, ses
           <p>${escapeHtml(asset.subhead || "Generated signage slide")}</p>
         </div>
       </div>`;
+    stage.firstElementChild.dataset.asset = asset.id;
     if (shouldRotate) session.timer = setTimeout(done, assetDuration(asset) * 1000);
     return;
   }
@@ -1849,6 +1867,7 @@ async function showAssetInStage(stage, asset, done, shouldRotate, isCurrent, ses
       await waitForVideoReady(video);
       if (!isCurrent()) return;
       stage.dataset.loading = "false";
+      video.dataset.asset = asset.id;
       stage.replaceChildren(video);
       session.video = video;
 
@@ -1875,6 +1894,7 @@ async function showAssetInStage(stage, asset, done, shouldRotate, isCurrent, ses
     await waitForImageReady(image);
     if (!isCurrent()) return;
     stage.dataset.loading = "false";
+    image.dataset.asset = asset.id;
     stage.replaceChildren(image);
     if (shouldRotate) session.timer = setTimeout(done, assetDuration(asset) * 1000);
   } catch {
@@ -1979,6 +1999,7 @@ async function renderPlayer(screenId) {
   playerSession.playNext = playNext;
 
   playNext();
+  monitorOutputs([{ screenId, stage: document.querySelector("#playerStage") }]);
   warmPlayerMedia(screenId).catch(() => {});
   scheduleDailyRolloverReload(screenId);
   scheduleBlankRecoveryCheck(screenId);
@@ -2082,6 +2103,7 @@ async function showAsset(asset, done, shouldRotate = true, isCurrent = () => tru
           <p>${asset.subhead || "Generated signage slide"}</p>
         </div>
       </div>`;
+    stage.firstElementChild.dataset.asset = asset.id;
     if (shouldRotate) {
       playerTimer = setTimeout(done, assetDuration(asset) * 1000);
     }
@@ -2110,6 +2132,7 @@ async function showAsset(asset, done, shouldRotate = true, isCurrent = () => tru
       if (!isCurrent()) return;
       replaceActivePlayerObjectUrl(src);
       stage.dataset.loading = "false";
+      video.dataset.asset = asset.id;
       stage.replaceChildren(video);
 
       if (shouldRotate) {
@@ -2154,6 +2177,7 @@ async function showAsset(asset, done, shouldRotate = true, isCurrent = () => tru
       if (!isCurrent()) return;
       replaceActivePlayerObjectUrl(src);
       stage.dataset.loading = "false";
+      image.dataset.asset = asset.id;
       stage.replaceChildren(image);
       if (shouldRotate) playerTimer = setTimeout(done, assetDuration(asset) * 1000);
     } catch {
