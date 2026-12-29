@@ -98,6 +98,10 @@ Each screen creates its own player URL.
 
 To change what an existing screen plays, use the playlist selector in that screen row. The player URL stays the same.
 
+## Check TV Assignments
+
+Open [TV Map](https://tv-displayope.vercel.app/#/tv-map) and select a TV on the floor plan or in the numbered directory. The selected TV shows the expected content for that location. The map is a reference for staff. It does not monitor live playback or change player settings.
+
 ## Open a Player URL
 
 1. Click `Screens`.

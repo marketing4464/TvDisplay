@@ -2,6 +2,7 @@ const DB_NAME = "signaldeck-media";
 const DB_VERSION = 1;
 const STATE_KEY = "signaldeck-state-v1";
 const CANONICAL_HOST = "tv-displayope.vercel.app";
+const TV_MAP_HASH = "#/tv-map";
 const STATE_API = "/api/state";
 const UPLOAD_API = "/api/upload";
 const MEDIA_API = "/api/media";
@@ -462,6 +463,13 @@ function brightsignUrl(screenIds = state.screens.slice(0, BRIGHTSIGN_OUTPUT_COUN
 }
 
 function setView(view) {
+  if (view === "tv-map") {
+    window.location.hash = TV_MAP_HASH;
+    return;
+  }
+  if (window.location.hash === TV_MAP_HASH) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
   activeView = view;
   state.activeView = view;
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
@@ -602,16 +610,18 @@ async function warmPlayerMedia(screenId, snapshot = state) {
 }
 
 function shell(title, subtitle, body, actions = "") {
+  const currentView = window.location.hash === TV_MAP_HASH ? "tv-map" : activeView;
   const navItems = [
     ["overview", "O", "Overview"],
     ["media", "M", "Media"],
     ["playlists", "P", "Playlists"],
     ["screens", "S", "Screens"],
+    ["tv-map", '<img src="./assets/lucide/map.svg" width="18" height="18" alt="">', "TV Map"],
     ["schedule", "T", "Schedule"],
   ];
 
   app.innerHTML = `
-    <div class="shell">
+    <div class="shell${currentView === "tv-map" ? " map-dashboard" : ""}">
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark">SD</div>
@@ -624,8 +634,8 @@ function shell(title, subtitle, body, actions = "") {
           ${navItems
             .map(
               ([view, icon, label]) => `
-                <button class="${activeView === view ? "active" : ""}" data-view="${view}">
-                  <span class="nav-icon">${icon}</span>
+                <button ${currentView === view ? 'class="active" aria-current="page"' : ""} data-view="${view}">
+                  <span class="nav-icon" aria-hidden="true">${icon}</span>
                   <span>${label}</span>
                 </button>`,
             )
@@ -642,11 +652,12 @@ function shell(title, subtitle, body, actions = "") {
             <p>${subtitle}</p>
           </div>
           <div class="actions">
+            ${currentView === "tv-map" ? "" : `
             <span class="sync-badge ${syncStatus.mode}">
               <strong>${syncStatus.label}</strong>
               <small>${syncStatus.detail}</small>
             </span>
-            <button class="btn ghost" data-deploy-media>Deploy media updates</button>
+            <button class="btn ghost" data-deploy-media>Deploy media updates</button>`}
             ${actions}
           </div>
         </header>
@@ -684,6 +695,19 @@ function render() {
   }
 
   playerSession = null;
+  if (window.location.hash === TV_MAP_HASH) {
+    import("./tv-map.js")
+      .then(({ renderTvMap }) => {
+        if (window.location.hash === TV_MAP_HASH) renderTvMap(shell);
+      })
+      .catch((error) => {
+        console.error("Unable to load TV Map", error);
+        if (window.location.hash === TV_MAP_HASH) {
+          shell("TV Map", "Map controls unavailable", '<a href="./assets/tv-map.png">Open original map</a>');
+        }
+      });
+    return;
+  }
   if (activeView === "media") renderMedia();
   else if (activeView === "playlists") renderPlaylists();
   else if (activeView === "screens") renderScreens();
