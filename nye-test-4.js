@@ -1,17 +1,18 @@
 // Isolated, date-limited rehearsal of the NYE scheduler. This page is only sent to TV 4.
-// Play video seconds 270–330, and resume the production NYE player, including its scheduled show.
+// Play video seconds 570–630, and resume the production NYE player, including its scheduled show.
 const ordinary = "/nye-2027";
+const restore = "/nye-2027?tv=4&view=full";
 const at = new URLSearchParams(location.search).get("at") || "";
 const valid = /^(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]$/.test(at);
 const START = valid ? Date.parse("2026-12-30T" + at.slice(0,2) + ":" + at.slice(2,4) + ":" + at.slice(4) + "-05:00") : 0;
 const MIDNIGHT = START + 30000;
 const END = START + 60000;
-const CUE = 270;
+const CUE = 570;
 // For the three-scroll rehearsal, separate the 2027 transition from
 // restarting the regular feed. Live NYE programming is independent.
 const threeCues = new URLSearchParams(location.search).get("cues") === "3";
 const PRELOAD = END - (threeCues ? 10000 : 30000);
-export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-1798648361787-silent.mp4";
+export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-15min-optimized-1798659332004-silent.mp4";
 export function phase(now) {
   if (now < START) return "standby";
   if (now < MIDNIGHT) return "countdown";
@@ -127,10 +128,10 @@ function start() {
     video.load();
     show.hidden = true;
     document.body.dataset.phase = "finished";
-    if (!feed.hasAttribute("src")) location.replace(ordinary);
+    if (!feed.hasAttribute("src")) location.replace(restore);
     else {
       report();
-      setTimeout(() => { clearInterval(reporter); location.replace(ordinary); }, 12000);
+      setTimeout(() => { clearInterval(reporter); location.replace(restore); }, 12000);
     }
   }
 
@@ -197,6 +198,7 @@ function start() {
     asset += "-screen" + screen.width + "x" + screen.height + "-view" + innerWidth + "x" + innerHeight;
     asset += fills ? "-edge" : "-inset";
     if (threeCues) asset += "-d" + drops + "-t" + lastDrop + "-f" + lastFull;
+    if (video.currentSrc === MEDIA) asset += "-opt";
     pending = true;
     try {
       await fetch("/api/preview", { method:"POST", headers:{"Content-Type":"application/json"},
@@ -209,4 +211,4 @@ function start() {
   document.addEventListener("visibilitychange", tick);
   tick();
 }
-if (!valid) location.replace(ordinary); else start();
+if (!valid) location.replace(restore); else start();
