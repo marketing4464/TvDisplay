@@ -176,6 +176,10 @@ function start() {
       asset += visible ? "-promos" : "-loading";
       if (!done && video.readyState >= 2 && !video.seeking && Math.abs(video.currentTime-CUE) < .25) asset += "-cued";
     }
+    const box = (show.hidden ? feed : video.hidden ? show : video).getBoundingClientRect();
+    const fills = box.x === 0 && box.y === 0 && box.width === innerWidth && box.height === innerHeight;
+    asset += "-screen" + screen.width + "x" + screen.height + "-view" + innerWidth + "x" + innerHeight;
+    asset += fills ? "-edge" : "-inset";
     pending = true;
     try {
       await fetch("/api/preview", { method:"POST", headers:{"Content-Type":"application/json"},
