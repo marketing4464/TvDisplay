@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>On Par • Trivia/Promo • NYE 2027</title>
+  <style>
+    html,body {width:100%; height:100%; margin:0; overflow:hidden; background:#000; cursor:none}
+    iframe,main,video {position:absolute; inset:0; width:100%; height:100%; border:0}
+    main {display:grid; place-content:center; text-align:center; color:#fffbe8;
+      font:700 3vw 'Avenir Next',Arial,sans-serif; letter-spacing:.15em;
+      background:radial-gradient(ellipse,#07554b,#02221f 55%,#020b0b)}
+    main[hidden],video[hidden] {display:none}
+    img {display:block; width:min(26vw,38vh);margin:auto}
+    strong {font-size:min(27vw,43vh); letter-spacing:0; font-variant-numeric:tabular-nums;
+      color:#ffe4a1; text-shadow:0 0 .18em #edab4666}
+    video {object-fit:contain; background:black}
+  </style>
+</head>
+<body>
+  <iframe title="Regular Trivia/Promo programming" allow="autoplay"></iframe>
+  <main hidden>
+    <img src="/assets/on-par-nye-logo.png" alt="On Par Entertainment">
+    <strong></strong><span></span>
+    <video muted playsinline preload="auto" hidden></video>
+  </main>
+  <script type="module" src="/nye-2027.js"></script>
+</body>
+</html>
