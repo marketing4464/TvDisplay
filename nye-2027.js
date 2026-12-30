@@ -1,6 +1,13 @@
-// This isolated TV Hub URL is only assigned to the twelve promo receivers.
-// The original SignalDeck player and all recurring playlists stay unchanged.
+// Only URLs explicitly sent through TV Hub run this event. Leave the original
+// SignalDeck player, board sites and recurring playlists unchanged.
 export const PROMO = "/#/player/screen-dz8x0ld1";
+export function regularFeed(search) {
+  // Fixed destinations from the venue TV map. Never accept a redirect URL.
+  const tv = new URLSearchParams(search).get("tv");
+  if (tv === "6") return "https://onpar-kitchen-board.vercel.app/board";
+  if (tv === "7") return "https://onparwaitlist.com/view";
+  return PROMO;
+}
 export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-1798648361787-silent.mp4";
 export const START = Date.parse("2026-12-31T23:55:00-05:00");
 export const MIDNIGHT = Date.parse("2027-01-01T00:00:00-05:00");
@@ -47,6 +54,7 @@ async function serverOffset() {
 
 function start() {
   const feed = document.querySelector("iframe");
+  const ordinary = regularFeed(location.search);
   const show = document.querySelector("main");
   const video = show.querySelector("video");
   const digits = show.querySelector("strong");
@@ -61,7 +69,7 @@ function start() {
   video.playsInline = true;
 
   function regular(on) {
-    if (on && !feed.hasAttribute("src")) feed.src = PROMO;
+    if (on && !feed.hasAttribute("src")) feed.src = ordinary;
     if (!on && feed.hasAttribute("src")) feed.removeAttribute("src");
   }
 
@@ -138,7 +146,7 @@ function start() {
     if ("caches" in window) caches.delete(CACHE).catch(() => {});
     show.hidden = true;
     document.body.dataset.phase = "finished";
-    if (!feed.hasAttribute("src")) location.replace(PROMO);
+    if (!feed.hasAttribute("src")) location.replace(ordinary);
   }
 
   function tick() {

@@ -1,9 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { START, MIDNIGHT, END, phase, fallbackText, PROMO } from "../nye-2027.js";
+import { START, MIDNIGHT, END, phase, fallbackText, regularFeed, PROMO } from "../nye-2027.js";
 import { GET } from "../api/venue-clock.js";
 
-test("the promo override is confined to NYE 2026 Eastern", () => {
+test("the TV Hub player restores the appropriate feed for every assigned TV", () => {
+  assert.equal(regularFeed("?tv=6"), "https://onpar-kitchen-board.vercel.app/board");
+  assert.equal(regularFeed("?tv=7"), "https://onparwaitlist.com/view");
+  assert.equal(regularFeed(""), PROMO);
+  for (const tv of [4,5,9,12,13,15,16,18]) assert.equal(regularFeed("?tv=" + tv), PROMO);
+  assert.equal(regularFeed("?tv=https://example.com"), PROMO);
+});
+test("the TV override is confined to NYE 2026 Eastern", () => {
   assert.equal(PROMO, "/#/player/screen-dz8x0ld1");
   assert.equal(START, Date.UTC(2027, 0, 1, 4, 55));
   assert.equal(MIDNIGHT, Date.UTC(2027, 0, 1, 5, 0));
