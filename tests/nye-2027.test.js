@@ -12,9 +12,14 @@ test("the TV Hub player restores the appropriate feed for every assigned TV", ()
 });
 test("the TV override is confined to NYE 2026 Eastern", () => {
   assert.equal(PROMO, "/#/player/screen-dz8x0ld1");
-  assert.equal(START, Date.UTC(2027, 0, 1, 4, 55));
+  assert.equal(START, Date.UTC(2027, 0, 1, 4, 50));
   assert.equal(MIDNIGHT, Date.UTC(2027, 0, 1, 5, 0));
   assert.equal(END, Date.UTC(2027, 0, 1, 5, 5));
+  assert.equal(MIDNIGHT - START, 600000);
+  assert.equal(END - MIDNIGHT, 300000);
+  assert.equal(fallbackText(START)[0], "10:00");
+  assert.equal(fallbackText(START + 1000)[0], "9:59");
+  assert.equal(fallbackText(START + 300000)[0], "5:00");
   assert.equal(phase(START-1), "standby");
   assert.equal(phase(START), "countdown");
   assert.equal(phase(MIDNIGHT-1), "countdown");
@@ -24,9 +29,9 @@ test("the TV override is confined to NYE 2026 Eastern", () => {
   assert.equal(phase(END+7*86400000), "finished");
 });
 test("clock graphic matches the movie through rollovers and delayed joins", () => {
-  for (let f = 0; f < 18000; f++) {
-    const n = 300 - Math.floor(f / 30);
-    const value = n <= 0 ? "2027" : n <= 60 ? String(n) : new Date(n*1000).toISOString().slice(15,19);
+  for (let f = 0; f < 27000; f++) {
+    const n = 600 - Math.floor(f / 30);
+    const value = n <= 0 ? "2027" : n <= 60 ? String(n) : new Date(n*1000).toISOString().slice(14,19).replace(/^0/, "");
     assert.equal(fallbackText(START + f*1000/30)[0], value);
   }
 });
