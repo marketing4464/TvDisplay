@@ -6,6 +6,8 @@ const root = document.documentElement;
 const full = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement ||
   matchMedia("(display-mode: fullscreen)").matches);
 const fits = () => Math.abs(innerWidth - screen.width) <= 1 && Math.abs(innerHeight - screen.height) <= 1;
+let outcome = "initial";
+let input = false;
 
 function hideToolbar() {
   if (!fits() && !full()) window.scrollBy(0, Math.ceil(innerHeight / 2));
@@ -16,16 +18,28 @@ async function expand() {
   try {
     if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: "hide" });
     else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-  } catch { hideToolbar(); }
+    else { outcome = "unavailable"; return; }
+    outcome = "granted";
+  } catch {
+    outcome = "denied";
+    hideToolbar();
+  }
 }
 
 function setup() {
   root.classList.add("tv");
   // Use a real remote input when Silk offers the Fullscreen API.
-  window.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === "ArrowDown") expand();
-  });
-  window.addEventListener("click", expand);
+  function remote(event) {
+    if (!event.isTrusted || ["Escape", "Backspace", "BrowserBack"].includes(event.key)) return;
+    input = true;
+    expand();
+  }
+  window.addEventListener("keydown", remote, true);
+  window.addEventListener("pointerdown", remote, true);
+  window.addEventListener("click", remote, true);
+  // Some managed browsers grant automatic fullscreen. Standard browsers
+  // decline this request and can still expand on the remote's Select input.
+  expand();
   window.addEventListener("pageshow", hideToolbar);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) hideToolbar();
@@ -54,9 +68,11 @@ function checkLayout() {
     const box = document.querySelector("iframe").getBoundingClientRect();
     const size = (w, h) => Math.round(w) + "x" + Math.round(h);
     const asset = [
-      "screen", size(screen.width, screen.height), "view", size(innerWidth, innerHeight),
-      "frame", size(box.width, box.height), full() ? "native" : "window",
+      "s" + size(screen.width, screen.height), "v" + size(innerWidth, innerHeight),
+      "f" + size(box.width, box.height), full() ? "full" : outcome,
       fits() ? "fit" : "inset", document.hidden ? "hidden" : "visible",
+      input ? "input" : "idle", "y" + Math.round(scrollY),
+      /Silk/i.test(navigator.userAgent) ? "silk" : "web",
     ].join("-");
     pending = true;
     try {
