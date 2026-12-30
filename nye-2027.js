@@ -8,11 +8,11 @@ export function regularFeed(search) {
   if (tv === "7") return "https://onparwaitlist.com/view";
   return PROMO;
 }
-export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-15min-1798655481829-silent.mp4";
+export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-15min-optimized-1798659332004-silent.mp4";
 export const START = Date.parse("2026-12-31T23:50:00-05:00");
 export const MIDNIGHT = Date.parse("2027-01-01T00:00:00-05:00");
 export const END = Date.parse("2027-01-01T00:05:00-05:00");
-const MEDIA_BYTES = 483245942;
+const MEDIA_BYTES = 214642996;
 const CACHE = "promo-nye-2027";
 const ADVANCE = 2 * 60 * 60 * 1000;
 
@@ -55,6 +55,7 @@ async function serverOffset() {
 function start() {
   // The short setup diagnostic can confirm which schedule a TV actually loaded.
   document.body.dataset.eventStart = String(START);
+  document.body.dataset.eventBytes = String(MEDIA_BYTES);
   const feed = document.querySelector("iframe");
   const ordinary = regularFeed(location.search);
   const show = document.querySelector("main");

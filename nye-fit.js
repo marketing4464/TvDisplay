@@ -105,7 +105,7 @@ function checkLayout() {
       fits() ? "fit" : "inset", document.hidden ? "hidden" : "visible",
       input ? "input" : "idle", "y" + Math.round(scrollY),
       /Silk/i.test(navigator.userAgent) ? "silk" : "web",
-      document.body.dataset.eventStart === String(Date.parse("2026-12-31T23:50:00-05:00")) ? "2350" : "pending",
+      document.body.dataset.eventStart === String(Date.parse("2026-12-31T23:50:00-05:00")) ? (document.body.dataset.eventBytes === "214642996" ? "2350opt" : "2350") : "pending",
     ].join("-");
     pending = true;
     try {
