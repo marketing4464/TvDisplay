@@ -13,6 +13,21 @@ function hideToolbar() {
   if (!fits() && !full()) window.scrollBy({ top: Math.ceil(innerHeight / 2), behavior: "smooth" });
 }
 
+// One-time comparison on the promo test receiver. Only move the blank
+// background, never synthesize remote input or move the visible board.
+function checkSteppedScroll() {
+  if (tv !== "4" || !new URLSearchParams(location.search).has("steps") ||
+      Date.now() >= Date.parse("2026-12-31T00:00:00-05:00")) return;
+  setTimeout(() => {
+    let steps = 0;
+    const timer = setInterval(() => {
+      if (full() || fits() || document.hidden || steps >= 12) return clearInterval(timer);
+      window.scrollBy(0, 48);
+      steps++;
+    }, 120);
+  }, 2000);
+}
+
 async function expand() {
   if (full() || fits()) return;
   try {
@@ -39,6 +54,7 @@ function setup() {
   // Some managed browsers grant automatic fullscreen. Standard browsers
   // decline this request and can still expand on the remote's Select input.
   expand();
+  checkSteppedScroll();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) hideToolbar();
   });
