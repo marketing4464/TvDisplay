@@ -10,7 +10,7 @@ let outcome = "initial";
 let input = false;
 
 function hideToolbar() {
-  if (!fits() && !full()) window.scrollBy(0, Math.ceil(innerHeight / 2));
+  if (!fits() && !full()) window.scrollBy({ top: Math.ceil(innerHeight / 2), behavior: "smooth" });
 }
 
 async function expand() {
@@ -22,7 +22,6 @@ async function expand() {
     outcome = "granted";
   } catch {
     outcome = "denied";
-    hideToolbar();
   }
 }
 
@@ -40,11 +39,12 @@ function setup() {
   // Some managed browsers grant automatic fullscreen. Standard browsers
   // decline this request and can still expand on the remote's Select input.
   expand();
-  window.addEventListener("pageshow", hideToolbar);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) hideToolbar();
   });
-  for (const delay of [800, 4500, 10000]) setTimeout(hideToolbar, delay);
+  // Leave room for the Fire TV controller's initial Down commands. Only
+  // try scrolling the background afterward if the browser still has a bar.
+  setTimeout(hideToolbar, 18000);
   const observer = new MutationObserver(() => {
     if (document.body.dataset.phase === "countdown" || document.body.dataset.phase === "celebration") hideToolbar();
     if (document.body.dataset.phase !== "standby") observer.disconnect();

@@ -9,9 +9,9 @@
     iframe,main,video {position:fixed; inset:0; width:100%; height:100%; border:0}
     /* Silk's TV controller scrolls the page to tuck its toolbar away.
        Only the empty background scrolls. The board and show stay pinned. */
-    html.tv {overflow-y:auto; scrollbar-width:none; overscroll-behavior:none}
+    html.tv {overflow-y:auto; scrollbar-width:none}
     html.tv::-webkit-scrollbar {display:none}
-    html.tv body {height:250vh}
+    html.tv body {height:800vh; overflow:visible}
     html.tv iframe,html.tv video {pointer-events:none}
     main {display:grid; place-content:center; text-align:center; color:#fffbe8;
       font:700 3vw 'Avenir Next',Arial,sans-serif; letter-spacing:.15em;
@@ -31,6 +31,6 @@
     <video muted playsinline disablepictureinpicture disableremoteplayback preload="auto" hidden></video>
   </main>
   <script type="module" src="/nye-2027.js?v=boards"></script>
-  <script type="module" src="/nye-fit.js?v=2"></script>
+  <script type="module" src="/nye-fit.js?v=3"></script>
 </body>
 </html>
