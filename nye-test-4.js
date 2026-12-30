@@ -7,6 +7,10 @@ const START = valid ? Date.parse("2026-12-30T" + at.slice(0,2) + ":" + at.slice(
 const MIDNIGHT = START + 30000;
 const END = START + 60000;
 const CUE = 270;
+// For the three-scroll rehearsal, separate the 2027 transition from
+// restarting the regular feed. Live NYE programming is independent.
+const threeCues = new URLSearchParams(location.search).get("cues") === "3";
+const PRELOAD = END - (threeCues ? 10000 : 30000);
 export const MEDIA = "https://fkwkmsorbvyjzsu8.public.blob.vercel-storage.com/media/on-par-nye-2027-1798648361787-silent.mp4";
 export function phase(now) {
   if (now < START) return "standby";
@@ -56,6 +60,18 @@ function start() {
   let timer, nextRetry = 0;
   let lastTime = -1, progressed = 0, lastSeek = 0, lastSecond;
   const clock = () => Date.now() + offset;
+  let filled, drops = 0, lastDrop = -1, lastFull = -1;
+  function measure() {
+    const t = clock() - START;
+    if (!threeCues || t < 0 || t >= 60000) return;
+    const fits = Math.abs(innerHeight - screen.height) <= 1 && Math.abs(innerWidth - screen.width) <= 1;
+    if (fits !== filled) {
+      if (fits) lastFull = Math.round(t / 100);
+      else if (filled) { drops++; lastDrop = Math.round(t / 100); }
+      filled = fits;
+    }
+  }
+  if (threeCues) window.addEventListener("resize", measure);
   video.muted = true;
   video.defaultMuted = true;
   video.playsInline = true;
@@ -140,7 +156,7 @@ function start() {
     }
     document.body.dataset.phase = status;
     // Preload the production player during the celebration.
-    regular(now < START || now >= END - 30000);
+    regular(now < START || now >= PRELOAD);
     const live = now >= START;
     if (!video.src) direct();
     if (video.error && now >= nextRetry) {
@@ -148,7 +164,7 @@ function start() {
       direct();
     }
     show.hidden = !live;
-    if (live) play(now);
+    if (live) { measure(); play(now); }
     const delay = live ? Math.min(80, END - now) : Math.min(15000, START - now);
     timer = setTimeout(tick, Math.max(1, delay));
   }
@@ -180,6 +196,7 @@ function start() {
     const fills = box.x === 0 && box.y === 0 && box.width === innerWidth && box.height === innerHeight;
     asset += "-screen" + screen.width + "x" + screen.height + "-view" + innerWidth + "x" + innerHeight;
     asset += fills ? "-edge" : "-inset";
+    if (threeCues) asset += "-d" + drops + "-t" + lastDrop + "-f" + lastFull;
     pending = true;
     try {
       await fetch("/api/preview", { method:"POST", headers:{"Content-Type":"application/json"},
