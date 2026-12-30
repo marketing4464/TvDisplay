@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>New Year’s Eve TV links • On Par</title>
+  <style>
+    * {box-sizing:border-box}
+    html {background:#062822;color:#faf7e9;font:16px/1.5 system-ui,sans-serif}
+    body {margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#105443,transparent 62%)}
+    main {max-width:1050px;margin:auto;padding:32px 42px 52px}
+    header,li,.schedule p {display:flex;align-items:center;justify-content:space-between;gap:14px}
+    header {border-bottom:1px solid #ffffff36;padding-bottom:25px}
+    header img {width:110px}
+    a,button {font:600 15px/1.25 system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;
+      gap:10px;white-space:nowrap;cursor:pointer;min-height:46px;padding:12px 18px;border-radius:9px}
+    a {color:inherit;text-decoration:none;border:1px solid #acc4ae}
+    a:hover {background:#ffffff14}
+    a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:4px}
+    svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    h1 {font:normal clamp(39px,5.4vw,64px)/1.05 Georgia,serif;letter-spacing:-.036em;margin:38px 0 30px}
+    .layout {display:grid;grid-template-columns:1.4fr 1fr;align-items:start;gap:7%}
+    p {margin:0}
+    section>p {font-size:17px;color:#e1ede7}
+    ul {list-style:none;margin:24px 0 22px;padding:0;border-top:1px solid #ffffff36}
+    li {padding:23px 0;border-bottom:1px solid #ffffff36}
+    h2 {margin:0 0 4px;font-size:20px;letter-spacing:-.015em}
+    li p, .tip {color:#c1d9d0;font-size:15px}
+    button {background:#ffdf94;color:#123a30;border:0;min-width:130px}
+    button:hover {background:#ffeab8}
+    button.done {background:#bce6c8}
+    .tip strong {color:#fff8de}
+    .schedule img {display:block;width:100%;height:auto;border-radius:12px;border:1px solid #ffe2a854}
+    .schedule h2 {font:600 12px/1.5 system-ui,sans-serif;text-transform:uppercase;color:#ffdf94;letter-spacing:.095em;margin:22px 0 14px}
+    .schedule p {margin:10px 0}
+    time {font-variant-numeric:tabular-nums;color:#c1d9d0}
+    #manual {margin-bottom:24px}
+    input {display:block;width:100%;font-size:16px;padding:10px}
+    @media (max-width:780px) {
+      main {max-width:560px;padding:24px 21px 40px}
+      header img {width:84px}
+      header {padding-bottom:18px}
+      h1 {margin:27px 0 18px}
+      .layout {grid-template-columns:1fr;gap:32px}
+      li {padding:18px 0;gap:10px}
+      li p {font-size:14px}
+      a,button {padding:12px;font-size:14px;min-width:110px;gap:7px}
+      section>p {font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/assets/on-par-nye-logo.png" alt="On Par Entertainment">
+      <a target="_blank" rel="noopener noreferrer" href="https://onparwaitlist.com/tvhub">Open TV Hub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+    </header>
+    <h1>New Year’s Eve TV&nbsp;links</h1>
+    <div class="layout">
+      <section aria-label="Countdown links">
+        <p>In TV Hub, select the TV and paste its link into <strong>Website</strong>. Each link plays the same silent show and returns to the program listed below.</p>
+        <ul>
+          <li>
+            <div><h2>Promotions</h2><p>TVs 4, 5, 9, 12, 13, 15, 16 and 18</p></div>
+            <button data-path="/nye-2027" aria-label="Copy link for promotional TVs">Copy link</button>
+          </li>
+          <li>
+            <div><h2>Kitchen board</h2><p>TV 6</p></div>
+            <button data-path="/nye-2027?tv=6" aria-label="Copy link for TV 6">Copy link</button>
+          </li>
+          <li>
+            <div><h2>Waitlist</h2><p>TV 7</p></div>
+            <button data-path="/nye-2027?tv=7" aria-label="Copy link for TV 7">Copy link</button>
+          </li>
+        </ul>
+        <div hidden id="manual"><label>Copy this address into TV Hub<input readonly></label></div>
+        <p class="tip"><strong>Still seeing the Silk toolbar?</strong> The player requests fullscreen automatically. If Silk keeps the bar open, move the pointer over the page and press <strong>Select</strong> on that Fire TV remote.</p>
+      </section>
+      <aside class="schedule">
+        <img src="/assets/on-par-nye-2027-preview.png" width="720" height="406" alt="On Par Happy New Year 2027 fireworks">
+        <h2>Dec 31, 2026 · Eastern time</h2>
+        <p>Countdown <time datetime="2026-12-31T23:55-05:00">11:55 PM</time></p>
+        <p>Happy New Year 2027 <time datetime="2027-01-01T00:00-05:00">12:00 AM</time></p>
+        <p>Regular programming <time datetime="2027-01-01T00:05-05:00">12:05 AM</time></p>
+      </aside>
+    </div>
+    <template id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></template>
+  </main>
+  <script>
+    const manual = document.querySelector("#manual");
+    const field = manual.querySelector("input");
+    const buttons = document.querySelectorAll("button[data-path]");
+    function reset() {
+      manual.hidden = true;
+      for (const button of buttons) {
+        button.classList.remove("done");
+        button.replaceChildren(document.querySelector("#copy").content.cloneNode(true), "Copy link");
+      }
+    }
+    reset();
+    let timer;
+    for (const button of buttons) {
+      button.addEventListener("click", async () => {
+        clearTimeout(timer);
+        reset();
+        const url = new URL(button.dataset.path, location.origin).href;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "✓ Copied";
+          button.classList.add("done");
+          timer = setTimeout(reset, 2600);
+        } catch {
+          manual.hidden = false;
+          field.value = url;
+          field.focus();
+          field.select();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
