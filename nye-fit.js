@@ -84,7 +84,7 @@ function setup() {
   setTimeout(hideToolbar, 18000);
 }
 
-// Short, on-demand commissioning check for Dec 30 only. The existing preview
+// Short, on-demand commissioning check. The existing preview
 // service discards unwatched reports. Never send photos or board text.
 function checkLayout() {
   const key = "screen-nyefit-" + tv;
@@ -122,4 +122,8 @@ function checkLayout() {
 }
 
 if (!tv || selected) setup();
-if (selected && Date.now() < Date.parse("2026-12-31T00:00:00-05:00")) checkLayout();
+// Recheck only the ten numbered, optimized players during outage recovery.
+// The short-lived reports contain display measurements, never page content.
+if (selected && location.pathname === "/nye-2027" &&
+    new URLSearchParams(location.search).get("v") === "opt" &&
+    Date.now() < Date.parse("2026-12-31T14:15:00-05:00")) checkLayout();
