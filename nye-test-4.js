@@ -1,10 +1,10 @@
 // Isolated, date-limited rehearsal of the NYE scheduler. This page is only sent to TV 4.
 // Play video seconds 570–630, and resume the production NYE player, including its scheduled show.
 const ordinary = "/nye-2027";
-const restore = "/nye-2027?tv=4&view=full";
+const restore = "/nye-2027?tv=4&view=full&v=opt";
 const at = new URLSearchParams(location.search).get("at") || "";
-const valid = /^(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]$/.test(at);
-const START = valid ? Date.parse("2026-12-30T" + at.slice(0,2) + ":" + at.slice(2,4) + ":" + at.slice(4) + "-05:00") : 0;
+const valid = new URLSearchParams(location.search).get("tv") === "4" && Number(at)<150000 && /^(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]$/.test(at);
+const START = valid ? Date.parse("2026-12-31T" + at.slice(0,2) + ":" + at.slice(2,4) + ":" + at.slice(4) + "-05:00") : 0;
 const MIDNIGHT = START + 30000;
 const END = START + 60000;
 const CUE = 570;

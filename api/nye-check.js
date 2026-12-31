@@ -9,6 +9,7 @@ const verifiers = {
   "6": "250a6f281e99223ff6c3fd5f3a2b99f522c7e376c59db7e6fc3b88238a8dce79",
   "7": "4c19c136f69a58802b8ab0a7547c17123106f8b5c9dbf95e7f8e819e95e64cf2",
   "9": "7c5997bbb699f5f390435113a06617e478ff5f7f55db5b8650c3362455c2edfc",
+  "12": "80f91fa5e752f608eed1dabfd576302c514e0e9524c1541bbe85b7042dee1834",
   "13": "598921b9911b49327cffbe5cf84f50066d1c2f04b52b738df7462341b2244ce3",
   "15": "9385dfce54b5388028697e483fc14ca73399bd95c7d16c57622ae8409c049442",
   "16": "eccde932799f9a94d32cf69ec99c949913ef16c0d56ac0123aa3c6e3cfb9213b",
@@ -133,7 +134,7 @@ async function summary(query) {
     }
   }
   return reply(JSON.stringify({status:"complete",mode,asOf:new Date(now).toISOString(),checked:numbers,
-    missing,offPage,confirmed,expected:27,restored,unconfirmed}),200,"application/json");
+    missing,offPage,confirmed,expected:numbers.length*times.length,restored,unconfirmed}),200,"application/json");
 }
 export async function GET(req) {
   const query = new URL(req.url).searchParams;
